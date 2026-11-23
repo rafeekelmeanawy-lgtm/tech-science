@@ -600,6 +600,7 @@ function buildSteps(phase) {
   if (!pre) { tr = scItems('ESS', phase); }
   tr.splice(Math.floor(tr.length / 2), 0, { id: C.attention.id, t: C.attention.t });
   if (pre) steps.push({ key: 'TRUST', title: pre ? 'الثقة في الأنظمة الذكية' : 'الثقة في قرارات المنصة', art: 'sprout', items: tr, aiUse: pre });
+  if (pre && C.scales.CL && (C.scales.CL.items.pre || []).length) steps.push({ key: 'CL', title: 'تجربتك في نشاط الانطلاق', art: 'chart', items: scItems('CL', 'pre') });
   if (!pre) steps = [];
   if (!pre) steps.push({ key: 'ESS', title: 'وضوح قرارات المنصة', art: 'magnifier', items: tr.concat(scItems('EXTRA', phase)), open: true });
   return steps;
