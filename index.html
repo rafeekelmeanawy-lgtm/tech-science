@@ -280,6 +280,9 @@ textarea.inp{min-height:100px;resize:vertical}
 .cert2{background:#fff;border-radius:12px;padding:14px;box-shadow:var(--sh);max-width:980px;margin:16px auto}
 .cert2 .in{border:3px solid var(--u1);outline:12px solid #eef2ff;outline-offset:-24px;padding:46px 44px;text-align:center;position:relative;background:radial-gradient(circle at 50% 35%,#fff,#f5f3ff)}
 .cert2 .corner{position:absolute;width:90px;height:90px}
+.cert2 .cseal{width:92px;height:92px;margin:0 auto 10px;border-radius:50%;background:#fff;padding:10px;box-shadow:0 0 0 4px var(--u2),0 0 0 9px #ede9fe,0 8px 20px rgba(47,107,255,.25)}
+.cert2 .cseal svg{width:100%;height:100%}
+.cert2 .cfac{font-family:'Alexandria';font-weight:600;font-size:17px;color:var(--ink)}
 .cert2 .ttl{font-family:'Alexandria';font-size:42px;color:var(--teal2);font-weight:700}
 .cert2 .nm{font-family:'Alexandria';font-size:32px;color:var(--u2);margin:12px 0;border-bottom:3px dotted var(--u3);display:inline-block;padding:0 30px;font-weight:700}
 .cert2 .us{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
@@ -1580,7 +1583,7 @@ function renderCert() {
     var zs = c.units.filter(function (u) { return u.zero; });
     $('app').innerHTML = '<div class="wrap">' + (zs.length ? zeroBanner(zs.map(function (u) { return u.title; })) : '') +
       '<div class="cert2"><div class="in"><div class="corner" style="top:24px;left:30px">' + ART.atom + '</div><div class="corner" style="top:24px;right:30px">' + ART.flask + '</div>' +
-      '<div class="muted rx">جامعة طنطا — كلية التربية</div><div class="ttl">شهادة إتمام</div>' +
+      '<div class="cseal">' + ART.logo + '</div><div class="muted rx cfac">كلية التربية — جامعة العاصمة</div><div class="ttl">شهادة إتمام</div>' +
       '<div style="font-size:18px">تشهد إدارة البرنامج الإثرائي بأن الطالب/ة</div><div class="nm">' + esc(c.name) + '</div>' +
       '<div style="font-size:17px;max-width:720px;margin:0 auto;line-height:1.9">من شعبة <b>' + esc(c.section) + '</b> قد أتمّ/ت بنجاح جميع وحدات البرنامج الإثرائي<br><b style="color:var(--teal2);font-size:22px">«' + esc(c.title) + '»</b></div>' +
       '<div class="us">' + c.units.map(function (u) { return '<span>' + u.icon + ' ' + esc(u.title) + (u.zero ? ' ⛔' : '') + '</span>'; }).join('') + '</div>' +
