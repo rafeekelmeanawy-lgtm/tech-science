@@ -132,8 +132,8 @@ label.f{display:block;font-weight:600;font-size:14.5px;margin:12px 0 6px;font-fa
 .pill.on{border-color:var(--teal);background:var(--mint);color:var(--teal2);font-weight:600}
 .msg{margin-top:12px;padding:10px 14px;border-radius:14px;font-size:14.5px;display:none}
 .msg.err{display:block;background:#fde7ea;color:#9b2f3f}.msg.ok{display:block;background:var(--mint);color:var(--teal2)}
-.adminlink{display:block;text-align:center;margin-top:14px;font-size:14px;color:var(--muted);text-decoration:none}
-.adminlink:hover{color:var(--berry)}
+.adminlink{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;padding:11px 18px;border-radius:999px;background:var(--ink);color:#fff;font-family:'Alexandria';font-weight:600;font-size:15px;text-decoration:none;box-shadow:var(--sh2);transition:.18s}
+.adminlink:hover{background:var(--u2);transform:translateY(-2px)}
 @media(max-width:860px){.auth{grid-template-columns:1fr;padding-top:16px}.stage{max-width:320px}.row2{grid-template-columns:1fr}}
 
 /* ===== الصفحة الرئيسية: قائمة الأطباق ===== */
@@ -931,7 +931,7 @@ function renderAuth() {
     '<div class="credits"><span>إعداد:</span><b>د. إيمان</b><span>·</span><b>د. مروة</b></div>' +
     '<div class="formcard">' + (closed ? '<p class="center rx">🔒 المنصة مقفولة حاليًا. ارجع تاني بعدين.</p>' :
       '<div class="tabs"><button id="tbL" onclick="setTab(\'login\')">دخول الطالب المعلم</button><button id="tbR" onclick="setTab(\'reg\')">حساب جديد</button></div><div id="authBody"></div>') + '</div>' +
-    (S.cfg && S.cfg.adminUrl ? '<a class="adminlink" href="' + esc(S.cfg.adminUrl) + '" target="_top">🔐 دخول الأدمن (لوحة التحكم)</a>' : '') +
+    (S.cfg && S.cfg.adminUrl ? '<a class="adminlink" href="' + esc(S.cfg.adminUrl) + '" target="_top">🔐 دخول الأدمن</a>' : '') +
     '</div></div></div>';
   if (!closed) setTab(authTab);
 }
