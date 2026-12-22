@@ -374,6 +374,7 @@ body[data-mood="flow"]{background-color:#f0fdf4}
 body[data-mood="flow"] .banner{background:linear-gradient(120deg,#dcfce7,#e0e7ff)}
 body[data-mood="flow"] .umain:before{content:"🚀 وضع الانطلاق — إنت ماشي كويس، كمّل!";display:block;background:#dcfce7;color:#166534;border-radius:14px;padding:8px 14px;margin-bottom:10px;font-size:14px}
 .dish .no{z-index:3}
+.qk-st{border-right:4px solid var(--k);background:#fff;border-radius:12px;padding:6px 10px;margin-bottom:8px}.qk-st b{color:var(--k);font-family:'Alexandria'}.qk-s{width:100%;height:auto;display:block;border:none!important;border-radius:0!important}
 </style>
 </head>
 <body>
@@ -430,10 +431,10 @@ var SEC_ART = {
   2: { A: ['flask', 'atom', 'pendulum', 'microscope'], B: ['pendulum', 'flask', 'chart', 'teacher'] },
   3: { A: ['phone', 'sensor', 'wave', 'chart'], B: ['bulb', 'phone', 'tablet', 'teacher'] },
   4: { A: ['vr', 'cube', 'globe', 'dna'], B: ['atom', 'cube', 'vr', 'teacher'] },
-  5: { A: ['robot', 'chip', 'leaf', 'magnifier'], B: ['robot', 'pencil', 'leaf', 'teacher'] },
-  6: { A: ['cloud', 'globe', 'tablet', 'wifi'], B: ['sensor', 'drop', 'drone', 'satellite', 'teacher'] }
+  5: { A: ['robot', 'chip', 'leaf', 'cloud'], B: ['robot', 'pencil', 'magnifier', 'teacher'] },
+  6: { A: ['tablet', 'globe', 'cloud', 'chart'], B: ['wifi', 'wave', 'satellite', 'teacher'] }
 };
-var UNIT_ART = { 1: 'teacher', 2: 'flask', 3: 'phone', 4: 'vr', 5: 'robot', 6: 'drone' };
+var UNIT_ART = { 1: 'teacher', 2: 'flask', 3: 'phone', 4: 'vr', 5: 'robot', 6: 'satellite' };
 function art(name, cls) { return '<div class="art ' + (cls || '') + '">' + (ART[name] || ART.logo) + '</div>'; }
 function secArt(u, p, i) { var m = SEC_ART[u] && SEC_ART[u][p]; return (m && m[i]) || UNIT_ART[u] || 'logo'; }
 
@@ -690,61 +691,56 @@ var LABS = {
     }
   },
 
-  /* -------- الوحدة 6: لوحة الري الذكي (إنترنت الأشياء) -------- */
-  irrigation: {
-    title: 'لوحة الري الذكي بحساس رطوبة التربة',
-    goal: 'اضبط حد الرطوبة اللي يشغّل الري وكمية المية، وشغّل محاكاة 14 يوم. هدفك: صحة النبات 80% أو أكتر بأقل مية.',
+  /* -------- الوحدة 6: تحديد مركز الزلزال من شبكة محطات رصد -------- */
+  quake: {
+    title: 'شبكة رصد الزلازل: حدّد مركز الزلزال',
+    goal: 'اقرا الفرق بين وصول موجة P وموجة S في كل محطة، واحسب المسافة، وارسم الدواير، وحدّد مركز الزلزال على الخريطة.',
     mount: function (el, ctx) {
-      var W = [0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 1, 0, 0], runs = [];
-      el.innerHTML = '<div class="lab-grid"><div class="lab-ctrl">' +
-        '<label>شغّل الري لما الرطوبة تقل عن: <b id="irTv">35</b>%<input type="range" id="irT" min="10" max="70" step="5" value="35"></label>' +
-        '<label>كمية الري في المرة: <b id="irAv">20</b> لتر<input type="range" id="irA" min="5" max="50" step="5" value="20"></label>' +
-        '<div class="lab-row"><button class="btn" id="irRun">▶ شغّل 14 يوم</button></div>' +
-        '<div class="weather">' + W.map(function (w, i) { return '<span title="يوم ' + (i + 1) + '">' + ['☀️', '🌦️', '🌧️'][w] + '</span>'; }).join('') + '</div>' +
-        '<div id="irK" class="ir-k"></div></div><canvas id="irC" width="420" height="250"></canvas></div>' +
-        '<table class="tbl" id="irTab"><tr><th>#</th><th>الحد %</th><th>اللترات</th><th>المية الكلية</th><th>صحة النبات</th></tr></table>' +
-        '<div class="lab-row"><button class="btn tang" id="irGo">سلّم أفضل ضبط</button></div><div class="lab-out"></div>';
-      var cv = el.querySelector('#irC'), cx = cv.getContext('2d');
-      function sim(th, am) {
-        var m = 45, water = 0, health = 100, S = [];
-        for (var h = 0; h < 14 * 4; h++) {
-          var day = Math.floor(h / 4), w = W[day];
-          m -= w === 0 ? 2.6 : w === 1 ? 1.2 : -3.5;
-          if (m < th) { m += am * 0.9; water += am; }
-          m = Math.max(0, Math.min(100, m));
-          if (m < 25) health -= (25 - m) * 0.08; else if (m > 75) health -= (m - 75) * 0.06; else health = Math.min(100, health + 0.15);
-          S.push(m);
-        }
-        return { S: S, water: water, health: Math.max(0, Math.round(health)) };
+      var K = 8, ST = [{ n: 'المحطة أ', x: 70, y: 60, c: '#2f6bff' }, { n: 'المحطة ب', x: 340, y: 90, c: '#8b5cf6' }, { n: 'المحطة ج', x: 150, y: 260, c: '#06b6d4' }];
+      var EP = { x: 225, y: 165 }, SC = 1; /* 1 بكسل = 1 كم */
+      ST.forEach(function (s) { var d = Math.hypot(s.x - EP.x, s.y - EP.y); s.sp = Math.round(d / K * 2) / 2; s.r = 0; });
+      var guess = null;
+      el.innerHTML = '<div class="lab-grid"><div><canvas id="qkM" width="420" height="320" style="cursor:crosshair"></canvas><div class="muted">الخريطة: كل مربع = 50 كم. دوس على الخريطة لتحديد مركز الزلزال.</div></div><div class="lab-ctrl">' +
+        ST.map(function (s, i) { return '<div class="qk-st" style="--k:' + s.c + '"><b>' + s.n + '</b><canvas class="qk-s" id="qkS' + i + '" width="300" height="56"></canvas>' +
+          '<label>المسافة للمركز: <b id="qkRv' + i + '">0</b> كم<input type="range" id="qkR' + i + '" min="0" max="300" step="5" value="0"></label></div>'; }).join('') +
+        '<div class="eq">المسافة (كم) ≈ زمن (S − P) بالثواني × 8</div></div></div>' +
+        '<div class="lab-row"><button class="btn tang" id="qkGo">سلّم التحديد</button></div><div class="lab-out"></div>';
+      var cv = el.querySelector('#qkM'), cx = cv.getContext('2d');
+      function seis(i) {
+        var c = el.querySelector('#qkS' + i).getContext('2d'), s = ST[i], tP = 5, tS = tP + s.sp, X = function (t) { return 10 + t * 280 / 50; };
+        c.clearRect(0, 0, 300, 56); c.strokeStyle = '#e2e8f0'; for (var t = 0; t <= 50; t += 5) { c.beginPath(); c.moveTo(X(t), 0); c.lineTo(X(t), 46); c.stroke(); }
+        c.fillStyle = '#94a3b8'; c.font = '9px sans-serif'; for (t = 0; t <= 50; t += 10) c.fillText(t + 'ث', X(t) - 4, 55);
+        c.strokeStyle = s.c; c.lineWidth = 1.3; c.beginPath();
+        for (var k = 0; k <= 280; k++) { var tt = k * 50 / 280, a = 0.6; if (tt > tP) a = 5 * Math.exp(-(tt - tP) / 6) + 0.6; if (tt > tS) a += 13 * Math.exp(-(tt - tS) / 5); var y = 23 + Math.sin(k * 1.7) * a * (0.5 + 0.5 * Math.sin(k * 0.37)); if (k) c.lineTo(10 + k, y); else c.moveTo(10, y); }
+        c.stroke(); c.lineWidth = 1; c.fillStyle = '#0f1b3d'; c.font = 'bold 10px sans-serif'; c.fillText('P', X(tP) - 3, 9); c.fillText('S', X(tS) - 3, 9);
       }
-      function plot(r, th) {
-        cx.clearRect(0, 0, 420, 250);
-        cx.fillStyle = 'rgba(34,197,94,.10)'; cx.fillRect(40, 230 - 75 * 2.1, 370, 50 * 2.1);
-        cx.strokeStyle = '#cbd5e1'; cx.beginPath(); cx.moveTo(40, 10); cx.lineTo(40, 230); cx.lineTo(410, 230); cx.stroke();
-        cx.strokeStyle = '#f59e0b'; cx.setLineDash([5, 5]); cx.beginPath(); cx.moveTo(40, 230 - th * 2.1); cx.lineTo(410, 230 - th * 2.1); cx.stroke(); cx.setLineDash([]);
-        cx.strokeStyle = '#2f6bff'; cx.lineWidth = 2.5; cx.beginPath(); r.S.forEach(function (v, i) { var x = 40 + i / (r.S.length - 1) * 370, y = 230 - v * 2.1; if (i) cx.lineTo(x, y); else cx.moveTo(x, y); }); cx.stroke(); cx.lineWidth = 1;
-        cx.fillStyle = '#64748b'; cx.font = '12px sans-serif'; cx.fillText('رطوبة التربة % خلال 14 يوم — المنطقة الخضرا = المثالية', 120, 246);
+      function map() {
+        cx.clearRect(0, 0, 420, 320); cx.fillStyle = '#f0f9ff'; cx.fillRect(0, 0, 420, 320);
+        cx.strokeStyle = '#e0f2fe'; for (var g = 0; g <= 420; g += 50) { cx.beginPath(); cx.moveTo(g, 0); cx.lineTo(g, 320); cx.stroke(); } for (g = 0; g <= 320; g += 50) { cx.beginPath(); cx.moveTo(0, g); cx.lineTo(420, g); cx.stroke(); }
+        ST.forEach(function (s) {
+          if (s.r) { cx.strokeStyle = s.c; cx.lineWidth = 2; cx.globalAlpha = .8; cx.beginPath(); cx.arc(s.x, s.y, s.r * SC, 0, 7); cx.stroke(); cx.globalAlpha = 1; cx.lineWidth = 1; }
+          cx.fillStyle = s.c; cx.beginPath(); cx.moveTo(s.x, s.y - 9); cx.lineTo(s.x - 8, s.y + 6); cx.lineTo(s.x + 8, s.y + 6); cx.fill();
+          cx.fillStyle = '#0f1b3d'; cx.font = '12px sans-serif'; cx.textAlign = 'center'; cx.fillText(s.n, s.x, s.y + 20);
+        });
+        if (guess) { cx.fillStyle = '#f43f5e'; cx.font = '22px sans-serif'; cx.textAlign = 'center'; cx.fillText('✸', guess.x, guess.y + 8); }
       }
-      el.querySelector('#irT').oninput = function () { el.querySelector('#irTv').textContent = this.value; };
-      el.querySelector('#irA').oninput = function () { el.querySelector('#irAv').textContent = this.value; };
-      el.querySelector('#irT').onchange = function () { ctx.log('threshold', this.value); };
-      el.querySelector('#irA').onchange = function () { ctx.log('amount', this.value); };
-      el.querySelector('#irRun').onclick = function () {
-        var th = Number(el.querySelector('#irT').value), am = Number(el.querySelector('#irA').value), r = sim(th, am);
-        runs.push({ th: th, am: am, water: r.water, health: r.health }); ctx.log('run', th + '|' + am + '|' + r.water + '|' + r.health);
-        plot(r, th);
-        el.querySelector('#irK').innerHTML = '<span class="kp" style="--k:#2f6bff">💧 ' + r.water + ' لتر</span><span class="kp" style="--k:' + (r.health >= 80 ? '#22c55e' : '#f43f5e') + '">🌱 ' + r.health + '%</span>';
-        el.querySelector('#irTab').insertAdjacentHTML('beforeend', '<tr><td>' + runs.length + '</td><td>' + th + '</td><td>' + am + '</td><td>' + r.water + '</td><td>' + r.health + '%</td></tr>');
+      ST.forEach(function (s, i) {
+        seis(i);
+        var r = el.querySelector('#qkR' + i);
+        r.oninput = function () { s.r = Number(r.value); el.querySelector('#qkRv' + i).textContent = s.r; map(); };
+        r.onchange = function () { ctx.log('radius', i + '=' + s.r); };
+      });
+      cv.onclick = function (e) { var b = cv.getBoundingClientRect(); guess = { x: Math.round((e.clientX - b.left) * 420 / b.width), y: Math.round((e.clientY - b.top) * 320 / b.height) }; ctx.log('epicenter', guess.x + ',' + guess.y); map(); };
+      el.querySelector('#qkGo').onclick = function () {
+        if (ST.some(function (s) { return !s.r; })) return toast('حدّد المسافة للتلات محطات الأول');
+        if (!guess) return toast('دوس على الخريطة لتحديد مركز الزلزال');
+        var okR = ST.filter(function (s) { return Math.abs(s.r - s.sp * K) <= 15; }).length, err = Math.round(Math.hypot(guess.x - EP.x, guess.y - EP.y)), sc = okR + (err <= 25 ? 2 : err <= 50 ? 1 : 0);
+        ctx.submit(sc, 5, JSON.stringify({ r: ST.map(function (s) { return s.r; }), g: guess, err: err }));
+        guess && map(); cx.strokeStyle = '#22c55e'; cx.lineWidth = 3; cx.beginPath(); cx.arc(EP.x, EP.y, 10, 0, 7); cx.stroke(); cx.lineWidth = 1;
+        labResult(el.querySelector('.lab-out'), sc >= 4, '<b>' + sc + ' من 5.</b> المسافات الصحيحة: ' + ST.map(function (s) { return s.n + ' ≈ ' + (s.sp * K) + ' كم'; }).join('، ') + '. وتحديدك بعيد عن المركز الحقيقي (الدايرة الخضرا) بحوالي <b>' + err + ' كم</b>.' +
+          '<div class="mt">ده بالظبط اللي بتعمله شبكات رصد الزلازل: كل محطة بتقيس المسافة بس، ومحطة واحدة مش كفاية. تلات محطات على الأقل بيتقاطعوا في نقطة واحدة، والطريقة دي اسمها <b>التثليث</b>. الفرق بين P وS بيكبر كل ما المحطة تبعد، لأن موجة P أسرع من S.</div>');
       };
-      el.querySelector('#irGo').onclick = function () {
-        if (runs.length < 3) return toast('جرّب 3 إعدادات مختلفة على الأقل وقارن بينها');
-        var good = runs.filter(function (r) { return r.health >= 80; }), best = good.sort(function (a, b) { return a.water - b.water; })[0];
-        var sc = !best ? 0 : best.water <= 160 ? 3 : best.water <= 240 ? 2 : 1;
-        ctx.submit(sc, 3, JSON.stringify(best || {}));
-        labResult(el.querySelector('.lab-out'), sc >= 2, best ? '<b>أفضل ضبط عندك:</b> حد ' + best.th + '% و' + best.am + ' لتر، صرف ' + best.water + ' لتر وصحة النبات ' + best.health + '%. ' + (sc === 3 ? 'ممتاز، ده توفير حقيقي في المية.' : 'جرّب حد أقل شوية وكمية أصغر علشان توفّر أكتر.') + '<div class="mt">ده جوهر إنترنت الأشياء في الزراعة: الحساس بيقيس، والنظام بيقرر بناءً على البيانات، فبنروي على قد احتياج النبات بس، ونستفيد من المطر بدل ما نهدر المية.</div>'
-          : '<b>ولا ضبط وصل لصحة 80%.</b> الحد العالي أوي بيغرّق الجذور، والحد الواطي أوي بيعطّش النبات. خلي الرطوبة في المنطقة الخضرا.');
-      };
-      plot(sim(35, 20), 35);
+      map();
     }
   }
 };
@@ -925,13 +921,13 @@ function logout() { flush(); store('f2t_token', null); S.token = null; S.state =
 var authTab = 'login', REG = { research: '', camera: '' };
 function renderAuth() {
   var closed = S.cfg && !S.cfg.siteOpen;
-  var orbit = [['flask', '2%', '30%'], ['phone', '6%', '72%'], ['vr', '70%', '78%'], ['robot', '78%', '8%'], ['atom', '30%', '2%'], ['drone', '74%', '44%']];
+  var orbit = [['flask', '2%', '30%'], ['phone', '6%', '72%'], ['vr', '70%', '78%'], ['robot', '78%', '8%'], ['atom', '30%', '2%'], ['satellite', '74%', '44%']];
   $('app').innerHTML = '<div class="wrap"><div class="auth">' +
     '<div><div class="stage"><div class="table"></div><div class="center-art">' + ART.logo + '</div>' +
     orbit.map(function (o, i) { return '<div class="orbit" style="top:' + o[1] + ';left:' + o[2] + ';animation-delay:' + (i * .6) + 's">' + ART[o[0]] + '</div>'; }).join('') + '</div></div>' +
     '<div class="hero-t"><span class="chip">🧪 برنامج إثرائي لطلاب الشعب العلمية</span>' +
     '<h1 class="mt"><em>تِك</em> <b>ساينس</b></h1><div class="hero-sub">تكنولوجيا التعليم في تدريس العلوم</div>' +
-    '<p class="lead">6 وحدات عن المحاكاة والمعامل الافتراضية، وحساسات الموبايل، والواقع المعزز، والذكاء الاصطناعي، والزراعة الذكية، ودورك كمعلم علوم. في كل وحدة نشاط لايف، والمنصة كلها، محتوى وواجهة، بتتكيّف معاك.</p>' +
+    '<p class="lead">6 وحدات عن المحاكاة والمعامل الافتراضية، وحساسات الموبايل، والواقع المعزز، والذكاء الاصطناعي، وشبكات رصد الأرض والأقمار الصناعية، ودورك كمعلم علوم. في كل وحدة نشاط لايف، والمنصة كلها، محتوى وواجهة، بتتكيّف معاك.</p>' +
     '<div class="credits"><span>إعداد:</span><b>أ.د/ يسري محمد أبو العنين</b><span>·</span><b>د/ رفيق سعد المعناوي</b></div>' +
     '<div class="formcard">' + (closed ? '<p class="center rx">🔒 المنصة مقفولة حاليًا. ارجع تاني بعدين.</p>' :
       '<div class="tabs"><button id="tbL" onclick="setTab(\'login\')">دخول الطالب المعلم</button><button id="tbR" onclick="setTab(\'reg\')">حساب جديد</button></div><div id="authBody"></div>') + '</div>' +
